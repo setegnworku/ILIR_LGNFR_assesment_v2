@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ILRI Livestock Genetics Assessment Platform - Enhanced</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --ilri-primary: #0066cc;
+            --dairy-color: #4472C4;
+            --poultry-color: #ED7D31;
+            --small-ruminant-color: #70AD47;
+            --beef-color: #C00000;
+            --optional-color: #9b59b6;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.15);
+            --shadow-xl: 0 20px 60px rgba(0,0,0,0.25);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+            color: #2d3748;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: var(--shadow-xl), 0 0 100px rgba(102, 126, 234, 0.3);
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #3d5ca8 100%);
+            color: white;
+            padding: 50px 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+            animation: pulse 15s infinite;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        .header-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.8em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            letter-spacing: -0.5px;
+        }
+        .ilri-badge {
+            background: rgba(255,255,255,0.25);
+            backdrop-filter: blur(15px);
+            padding: 12px 30px;
+            border-radius: 30px;
+            display: inline-block;
+            font-size: 1em;
+            border: 2px solid rgba(255,255,255,0.4);
+            margin-top: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        .ilri-badge:hover {
+            background: rgba(255,255,255,0.35);
+            transform: scale(1.05);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+        }
+        .nav-tabs-custom {
+            background: linear-gradient(to bottom, #f8fafc, #ffffff);
+            border-bottom: 3px solid #e2e8f0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .nav-tabs-custom .nav-link {
+            border: none;
+            color: #64748b;
+            padding: 18px 28px;
+            font-weight: 600;
+            font-size: 0.95em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-bottom: 3px solid transparent;
+            background: transparent;
+            position: relative;
+        }
+        .nav-tabs-custom .nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: var(--ilri-primary);
+            transform: translateX(-50%);
+            transition: width 0.3s;
+        }
+        .nav-tabs-custom .nav-link:hover {
+            background: linear-gradient(to bottom, rgba(102, 126, 234, 0.08), transparent);
+            color: var(--ilri-primary);
+            transform: translateY(-2px);
+        }
+        .nav-tabs-custom .nav-link:hover::before {
+            width: 80%;
+        }
+        .nav-tabs-custom .nav-link.active {
+            background: linear-gradient(to bottom, white, rgba(255,255,255,0.9));
+            color: var(--ilri-primary);
+            border-bottom: 3px solid var(--ilri-primary);
+            box-shadow: 0 -4px 20px rgba(102, 126, 234, 0.1);
+        }
+        .nav-tabs-custom .nav-link.active::before {
+            width: 100%;
+        }
+        .content-area {
+            padding: 40px;
+            display: none;
+        }
+        .content-area.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .species-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        .species-card {
+            background: linear-gradient(145deg, #ffffff, #f8f9fa);
+            border-radius: 20px;
+            padding: 35px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 3px solid #e2e8f0;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+        .species-card:hover:not(.coming-soon) {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2), 0 0 40px var(--species-color);
+            border-color: var(--species-color);
+        }
+        .species-card.coming-soon {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .species-card.coming-soon:hover {
+            transform: scale(1.02);
+        }
+        .species-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--species-color);
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+        .species-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--species-color) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            z-index: 0;
+        }
+        .species-card:hover::before {
+            transform: scaleX(1);
+        }
+        .species-card:hover::after {
+            opacity: 0.05;
+        }
+        .species-card > * {
+            position: relative;
+            z-index: 1;
+        }
+        .species-icon {
+            font-size: 5em;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.1));
+        }
+        .species-card:hover .species-icon {
+            transform: scale(1.15) rotate(5deg);
+            filter: drop-shadow(0 8px 24px rgba(0,0,0,0.2));
+        }
+        .species-name {
+            font-size: 1.4em;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .program-name {
+            font-size: 0.9em;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 10px;
+            opacity: 0.85;
+        }
+        .species-description {
+            text-align: center;
+            font-size: 0.85em;
+            opacity: 0.7;
+        }
+        .coming-soon-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 10px;
+            display: inline-block;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--species-color), transparent);
+            animation: shimmer 3s infinite;
+        }
+        @keyframes shimmer {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            border-color: var(--species-color);
+        }
+        .stat-card:hover .stat-value {
+            transform: scale(1.1);
+            text-shadow: 0 0 20px var(--species-color);
+        }
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--species-color);
+            margin-bottom: 5px;
+            transition: all 0.3s;
+        }
+        .stat-label {
+            font-size: 0.85em;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        .assessment-section-header {
+            background: linear-gradient(135deg, var(--species-color), rgba(0,0,0,0.1));
+            color: white;
+            padding: 20px 28px;
+            border-radius: 16px;
+            margin: 35px 0 25px 0;
+            font-weight: 700;
+            font-size: 1.3em;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        .assessment-section-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: translateX(-100%);
+            animation: headerShine 3s infinite;
+        }
+        @keyframes headerShine {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+        .assessment-section-header.optional {
+            background: linear-gradient(135deg, var(--optional-color), rgba(0,0,0,0.1));
+            border: 3px dashed rgba(255,255,255,0.5);
+        }
+        .question-card {
+            background: linear-gradient(145deg, #ffffff, #fafbfc);
+            padding: 28px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 2px solid #e2e8f0;
+            border-left: 6px solid var(--species-color);
+            transition: all 0.3s;
+            position: relative;
+        }
+        .question-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            padding: 2px;
+            background: linear-gradient(135deg, var(--species-color), transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .question-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            transform: translateX(8px);
+            border-color: var(--species-color);
+        }
+        .question-card:hover::before {
+            opacity: 0.3;
+        }
+        .question-card.optional {
+            border-left-color: var(--optional-color);
+            background: linear-gradient(145deg, #faf5ff, #f3e8ff);
+        }
+        .question-label {
+            font-weight: 600;
+            font-size: 1.05em;
+            margin-bottom: 12px;
+            color: #1e293b;
+        }
+        .weight-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 700;
+            margin-left: 10px;
+        }
+        .optional-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 700;
+            margin-left: 10px;
+        }
+        .form-select, .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+        .form-range {
+            height: 10px;
+            background: linear-gradient(to right,
+                #ef4444 0%,
+                #f59e0b 20%,
+                #fbbf24 40%,
+                #84cc16 60%,
+                #10b981 80%,
+                #059669 100%
+            );
+            border-radius: 10px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .form-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        .form-range::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+        }
+        .form-range::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        .form-range::-moz-range-track {
+            background: transparent;
+            border: none;
+        }
+        .form-range:focus {
+            outline: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15), 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        .score-display {
+            background: linear-gradient(135deg, var(--species-color), rgba(0,0,0,0.2));
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.6em;
+            font-weight: 700;
+            margin-top: 15px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .score-display::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+        }
+        .btn-custom {
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow-md);
+            margin: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-custom::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .btn-custom:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        .btn-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+        }
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #0066cc, #0052a3);
+            color: white;
+        }
+        .btn-success-custom {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        .btn-info-custom {
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            color: white;
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #64748b, #475569);
+            color: white;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 25px 0;
+            box-shadow: var(--shadow-md);
+            border: 2px solid #e2e8f0;
+        }
+        .info-banner {
+            background: linear-gradient(135deg, #e0f2fe, #dbeafe);
+            border-left: 5px solid #3b82f6;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        .comment-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px dashed #e2e8f0;
+        }
+        .assessment-comment {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+        }
+        #print-report {
+            display: none;
+            padding: 40px;
+            font-family: 'Inter', Arial, sans-serif;
+            background: white;
+            color: #000;
+        }
+        #print-report h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #1e3c72;
+            border-bottom: 3px solid #1e3c72;
+            padding-bottom: 10px;
+        }
+        #print-report h2 {
+            font-size: 20px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #2a5298;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+        #print-report .meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        #print-report table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 30px;
+        }
+        #print-report th, #print-report td {
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            text-align: left;
+        }
+        #print-report th {
+            background: #f1f5f9;
+            font-weight: 600;
+        }
+        @media print {
+            body * { visibility: hidden !important; }
+            #print-report, #print-report * { visibility: visible !important; }
+            #print-report {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="print-report"></div>
+    
+    <div class="main-container">
+        <div class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-dna"></i> ILRI Livestock Genetics Assessment</h1>
+                <p>International Livestock Research Institute</p>
+                <div class="ilri-badge">
+                    <i class="fas fa-microscope"></i> Standardized Breeding Program Evaluation
+                </div>
+            </div>
+        </div>
+        
+        <ul class="nav nav-tabs nav-tabs-custom">
+            <li class="nav-item">
+                <button class="nav-link active" onclick="showTab('home')">
+                    <i class="fas fa-home"></i> Home
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" onclick="showTab('assessment')">
+                    <i class="fas fa-clipboard-check"></i> Assessment
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" onclick="showTab('results')">
+                    <i class="fas fa-chart-line"></i> Results
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" onclick="showTab('export')">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </li>
+        </ul>
+        
+        <div id="home" class="content-area active">
+            <div style="text-align: center; padding: 50px 20px;">
+                <h2 style="font-size: 2.5em; margin-bottom: 20px;">Welcome to ILRI Animal Breeding Assessment Platform</h2>
+                <p style="font-size: 1.2em; color: #64748b; max-width: 700px; margin: 0 auto 40px;">
+                    Standardized evaluation of breeding programs with weighted scoring and holistic approach
+                </p>
+                <button class="btn-custom btn-primary-custom btn-lg" onclick="showTab('assessment')">
+                    <i class="fas fa-rocket"></i> Start Assessment
+                </button>
+            </div>
+        </div>
+        
+        <div id="assessment" class="content-area">
+            <div id="species-selector">
+                <h2 style="text-align: center; font-size: 2em; margin-bottom: 30px;">Select Your Breeding Program</h2>
+                
+                <div class="species-grid">
+                    <div class="species-card" style="--species-color: var(--dairy-color)" onclick="loadSpecies('dairy')">
+                        <div class="species-icon">🐄</div>
+                        <h3 class="species-name">Dairy Cattle</h3>
+                        <p class="program-name">African Dairy Genetic Gains (ADGG/TDGG)</p>
+                        <p class="species-description">Breeding program evaluation framework</p>
+                    </div>
+                    <div class="species-card" style="--species-color: var(--poultry-color)" onclick="loadSpecies('poultry')">
+                        <div class="species-icon">🐓</div>
+                        <h3 class="species-name">Poultry</h3>
+                        <p class="program-name">Layers • Broilers • Dual-Purpose</p>
+                        <p class="species-description">Breeding program evaluation framework</p>
+                    </div>
+                    <div class="species-card coming-soon" style="--species-color: var(--small-ruminant-color)" onclick="showComingSoon('Small Ruminants')">
+                        <div class="species-icon">🐑</div>
+                        <h3 class="species-name">Small Ruminants</h3>
+                        <p class="program-name">Sheep & Goats</p>
+                        <p class="species-description">Framework in development</p>
+                        <div class="coming-soon-badge">🚧 Coming Soon</div>
+                    </div>
+                    <div class="species-card coming-soon" style="--species-color: var(--beef-color)" onclick="showComingSoon('Beef Cattle')">
+                        <div class="species-icon">🐂</div>
+                        <h3 class="species-name">Beef Cattle</h3>
+                        <p class="program-name">Beef Genetics Programs</p>
+                        <p class="species-description">Framework in development</p>
+                        <div class="coming-soon-badge">🚧 Coming Soon</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="dairy-assessment" style="display: none; --species-color: var(--dairy-color)">
+                <button class="btn-custom btn-secondary" onclick="backToSpecies()">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h2 style="font-size: 2em; margin: 20px 0;">🐄 Dairy Cattle Assessment</h2>
+                
+                <div class="info-banner">
+                    <h4><i class="fas fa-info-circle"></i> Weighted Scoring System (0-5 Scale)</h4>
+                    <p>Total Score = 100 points (Core) + Bonus (Optional)</p>
+                    <p><strong>Core Criteria:</strong> 36 questions with weights based on team consensus (Dec 2024)</p>
+                    <p><strong>Optional Holistic Criteria:</strong> Cross-team collaboration for G×E interaction</p>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label>Evaluator</label>
+                            <input type="text" class="form-control" id="dairy-evaluator">
+                        </div>
+                        <div class="col-md-3">
+                            <label>Date</label>
+                            <input type="date" class="form-control" id="dairy-date">
+                        </div>
+                        <div class="col-md-3">
+                            <label>Country</label>
+                            <select class="form-select" id="dairy-country">
+                                <option value="">Select Country</option>
+                                <optgroup label="Current ADGG/TDGG Countries">
+                                    <option value="ethiopia">Ethiopia</option>
+                                    <option value="tanzania">Tanzania</option>
+                                    <option value="kenya">Kenya</option>
+                                    <option value="nigeria">Nigeria</option>
+                                </optgroup>
+                                <optgroup label="Other African Countries">
+                                    <option value="uganda">Uganda</option>
+                                    <option value="rwanda">Rwanda</option>
+                                    <option value="malawi">Malawi</option>
+                                    <option value="zambia">Zambia</option>
+                                    <option value="mozambique">Mozambique</option>
+                                    <option value="south_africa">South Africa</option>
+                                    <option value="zimbabwe">Zimbabwe</option>
+                                    <option value="ghana">Ghana</option>
+                                    <option value="senegal">Senegal</option>
+                                    <option value="burkina_faso">Burkina Faso</option>
+                                </optgroup>
+                                <optgroup label="Asian Countries">
+                                    <option value="india">India</option>
+                                    <option value="pakistan">Pakistan</option>
+                                    <option value="bangladesh">Bangladesh</option>
+                                    <option value="nepal">Nepal</option>
+                                    <option value="sri_lanka">Sri Lanka</option>
+                                </optgroup>
+                                <optgroup label="Other">
+                                    <option value="other">Other</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label>Breed</label>
+                            <input type="text" class="form-control" id="dairy-breed">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="dairy-total">0</div>
+                        <div class="stat-label">Core Score / 100</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="dairy-bonus">0</div>
+                        <div class="stat-label">Bonus Points</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="dairy-status">--</div>
+                        <div class="stat-label">Status</div>
+                    </div>
+                </div>
+
+                <div id="dairy-framework"></div>
+
+                <div style="text-align: center; margin-top: 40px;">
+                    <button class="btn-custom btn-primary-custom btn-lg" onclick="saveDairyAssessment()">
+                        <i class="fas fa-save"></i> Save Assessment
+                    </button>
+                    <button class="btn-custom btn-success-custom btn-lg" onclick="showTab('results')">
+                        <i class="fas fa-chart-line"></i> View Results
+                    </button>
+                </div>
+            </div>
+            
+            <div id="poultry-assessment" style="display: none; --species-color: var(--poultry-color)">
+                <button class="btn-custom btn-secondary" onclick="backToSpecies()">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h2 style="font-size: 2em; margin: 20px 0;">🐓 Poultry Assessment</h2>
+                
+                <div class="info-banner">
+                    <h4><i class="fas fa-info-circle"></i> Weighted Scoring System (0-5 Scale)</h4>
+                    <p>Total Score = 100 points (Core) + Bonus (Optional)</p>
+                    <p><strong>Core Criteria:</strong> 18 questions with normalized weights summing to 100%</p>
+                    <p><strong>Optional Holistic Criteria:</strong> Cross-team collaboration for G×E interaction</p>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label>Evaluator</label>
+                            <input type="text" class="form-control" id="poultry-evaluator">
+                        </div>
+                        <div class="col-md-3">
+                            <label>Date</label>
+                            <input type="date" class="form-control" id="poultry-date">
+                        </div>
+                        <div class="col-md-3">
+                            <label>Country</label>
+                            <select class="form-select" id="poultry-country">
+                                <option value="">Select Country</option>
+                                <optgroup label="Current Program Countries">
+                                    <option value="ethiopia">Ethiopia</option>
+                                    <option value="tanzania">Tanzania</option>
+                                    <option value="nigeria">Nigeria</option>
+                                    <option value="cambodia">Cambodia</option>
+                                    <option value="vietnam">Vietnam</option>
+                                </optgroup>
+                                <optgroup label="Other African Countries">
+                                    <option value="kenya">Kenya</option>
+                                    <option value="uganda">Uganda</option>
+                                    <option value="rwanda">Rwanda</option>
+                                    <option value="malawi">Malawi</option>
+                                    <option value="zambia">Zambia</option>
+                                    <option value="mozambique">Mozambique</option>
+                                    <option value="south_africa">South Africa</option>
+                                    <option value="ghana">Ghana</option>
+                                    <option value="senegal">Senegal</option>
+                                    <option value="burkina_faso">Burkina Faso</option>
+                                </optgroup>
+                                <optgroup label="Other Asian Countries">
+                                    <option value="india">India</option>
+                                    <option value="pakistan">Pakistan</option>
+                                    <option value="bangladesh">Bangladesh</option>
+                                    <option value="nepal">Nepal</option>
+                                    <option value="sri_lanka">Sri Lanka</option>
+                                    <option value="myanmar">Myanmar</option>
+                                    <option value="thailand">Thailand</option>
+                                    <option value="philippines">Philippines</option>
+                                    <option value="indonesia">Indonesia</option>
+                                </optgroup>
+                                <optgroup label="Other">
+                                    <option value="other">Other</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label>Production Type</label>
+                            <select class="form-select" id="poultry-type">
+                                <option value="">Select Type</option>
+                                <option value="layers">Layers</option>
+                                <option value="broilers">Broilers</option>
+                                <option value="dual-purpose">Dual-Purpose</option>
+                            </select>
+                        </div>
+                        <div class="col-md-12">
+                            <label>Breed/Line</label>
+                            <input type="text" class="form-control" id="poultry-breed" placeholder="e.g., Kuroiler, SASSO, Local improved">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card" style="--species-color: var(--poultry-color)">
+                        <div class="stat-value" id="poultry-total">0</div>
+                        <div class="stat-label">Core Score / 100</div>
+                    </div>
+                    <div class="stat-card" style="--species-color: var(--poultry-color)">
+                        <div class="stat-value" id="poultry-bonus">0</div>
+                        <div class="stat-label">Bonus Points</div>
+                    </div>
+                    <div class="stat-card" style="--species-color: var(--poultry-color)">
+                        <div class="stat-value" id="poultry-status">--</div>
+                        <div class="stat-label">Status</div>
+                    </div>
+                </div>
+                
+                <div id="poultry-framework"></div>
+                
+                <div style="text-align: center; margin-top: 40px;">
+                    <button class="btn-custom btn-primary-custom btn-lg" onclick="savePoultryAssessment()">
+                        <i class="fas fa-save"></i> Save Assessment
+                    </button>
+                    <button class="btn-custom btn-success-custom btn-lg" onclick="showTab('results')">
+                        <i class="fas fa-chart-line"></i> View Results
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="results" class="content-area">
+            <h2 style="text-align: center; font-size: 2em; margin-bottom: 20px;">Assessment Results & Analytics</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card" style="--species-color: var(--dairy-color)">
+                    <div class="stat-value" id="results-total">0</div>
+                    <div class="stat-label">Total Score / 100</div>
+                </div>
+                <div class="stat-card" style="--species-color: var(--dairy-color)">
+                    <div class="stat-value" id="results-bonus">0</div>
+                    <div class="stat-label">Bonus Points</div>
+                </div>
+                <div class="stat-card" style="--species-color: var(--dairy-color)">
+                    <div class="stat-value" id="results-status">--</div>
+                    <div class="stat-label">Status</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3 style="margin-bottom: 20px;">Performance by Criteria</h3>
+                <div id="no-results-message" style="text-align: center; padding: 50px; color: #64748b; display: none;">
+                    <i class="fas fa-chart-bar" style="font-size: 4em; margin-bottom: 20px; opacity: 0.3;"></i>
+                    <p style="font-size: 1.2em;">No assessment data available yet.</p>
+                    <p>Complete an assessment to see results here.</p>
+                    <button class="btn-custom btn-primary-custom" onclick="showTab('assessment')" style="margin-top: 20px;">
+                        <i class="fas fa-plus"></i> Start Assessment
+                    </button>
+                </div>
+                <div style="position: relative; height: 400px;" id="chart-wrapper">
+                    <canvas id="resultsChart"></canvas>
+                </div>
+                <div style="margin-top: 15px; padding: 12px; background: #f8fafc; border-radius: 8px; border-left: 4px solid #3b82f6;">
+                    <p style="margin: 0; font-size: 0.9em; color: #475569;">
+                        <i class="fas fa-info-circle" style="color: #3b82f6;"></i> 
+                        <strong>X-axis labels:</strong> Criterion numbers (e.g., 1.1, 1.2, 2.1) correspond to section and question numbers. 
+                        Hover over each bar to see the full criterion description.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="export" class="content-area">
+            <h2 style="text-align: center; font-size: 2em; margin-bottom: 30px;">Export Assessment Reports</h2>
+            
+            <div style="max-width: 800px; margin: 0 auto;">
+                <div class="question-card">
+                    <h4><i class="fas fa-file-pdf"></i> PDF Report</h4>
+                    <p>Professional document for presentations</p>
+                    <button class="btn-custom btn-primary-custom" onclick="generatePDFReport()">
+                        <i class="fas fa-file-pdf"></i> Generate PDF
+                    </button>
+                </div>
+                <div class="question-card">
+                    <h4><i class="fas fa-file-excel"></i> Excel Report</h4>
+                    <p>Comprehensive data export</p>
+                    <button class="btn-custom btn-success-custom" onclick="exportExcel()">
+                        <i class="fas fa-download"></i> Download Excel
+                    </button>
+                </div>
+                <div class="question-card">
+                    <h4><i class="fas fa-database"></i> JSON Data</h4>
+                    <p>Raw data backup in JSON format</p>
+                    <button class="btn-custom btn-info-custom" onclick="exportJSON()">
+                        <i class="fas fa-code"></i> Export JSON
+                    </button>
+                </div>
+            </div>
+            
+            <div style="margin-top: 40px; padding: 20px; background: #fff3cd; border-radius: 12px; border: 2px solid #ffc107;">
+                <h4 style="color: #856404; margin-bottom: 15px;">
+                    <i class="fas fa-exclamation-triangle"></i> Data Management
+                </h4>
+                <p style="color: #856404; margin-bottom: 15px;">
+                    Clear all saved assessments from your browser. This action cannot be undone!
+                </p>
+                <button class="btn-custom" onclick="clearAllData()" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white;">
+                    <i class="fas fa-trash-alt"></i> Clear All Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        let currentSpecies = null;
+        let charts = {};
+
+        // DAIRY CRITERIA - 36 core + 5 optional
+        const DAIRY_CRITERIA = [
+            { id: 'q1_1', section: '1. Program Governance & Management', weight: 0.04, title: 'Clear breeding goals aligned with national strategies', optional: false },
+            { id: 'q1_2', section: '1. Program Governance & Management', weight: 0.03, title: 'Defined roles and responsibilities', optional: false },
+            { id: 'q1_3', section: '1. Program Governance & Management', weight: 0.03, title: 'Operational budget & financial tracking', optional: false },
+            { id: 'q1_4', section: '1. Program Governance & Management', weight: 0.03, title: 'Review meetings & documentation', optional: false },
+            
+            { id: 'q2_1', section: '2. Data Collection & Recording', weight: 0.05, title: 'Standardized protocols for phenotypic and pedigree data', optional: false },
+            { id: 'q2_2', section: '2. Data Collection & Recording', weight: 0.04, title: 'Digital/mobile tools (e.g., ADGG App)', optional: false },
+            { id: 'q2_3', section: '2. Data Collection & Recording', weight: 0.04, title: 'Frequency & accuracy of uploads to central database', optional: false },
+            { id: 'q2_4', section: '2. Data Collection & Recording', weight: 0.03, title: 'Trained field staff availability', optional: false },
+            { id: 'q2_5', section: '2. Data Collection & Recording', weight: 0.01, title: 'Data validation & error checking procedures', optional: false },
+            { id: 'q2_6', section: '2. Data Collection & Recording', weight: 0.01, title: 'Regular feedback to farmers', optional: false },
+            
+            { id: 'q3_1', section: '3. Data Management & Quality Control', weight: 0.04, title: 'Centralized database with access protocols', optional: false },
+            { id: 'q3_2', section: '3. Data Management & Quality Control', weight: 0.03, title: 'Backup & data security procedures', optional: false },
+            { id: 'q3_3', section: '3. Data Management & Quality Control', weight: 0.06, title: 'Completeness of animal records (birth, weights, parentage, dates)', optional: false },
+            { id: 'q3_4', section: '3. Data Management & Quality Control', weight: 0.03, title: 'Routine data cleaning & quality control reports', optional: false },
+            { id: 'q3_5', section: '3. Data Management & Quality Control', weight: 0.02, title: 'Genotype–pedigree consistency checks', optional: false },
+            
+            { id: 'q4_1', section: '4. Genetic Evaluation', weight: 0.06, title: 'Use of appropriate genetic models (animal model, maternal effects)', optional: false },
+            { id: 'q4_2', section: '4. Genetic Evaluation', weight: 0.05, title: 'Frequency of genetic evaluations & EBV updates', optional: false },
+            { id: 'q4_3', section: '4. Genetic Evaluation', weight: 0.04, title: 'Availability of trained quantitative geneticist', optional: false },
+            { id: 'q4_4', section: '4. Genetic Evaluation', weight: 0.02, title: 'Validation & interpretation of genetic trends', optional: false },
+            { id: 'q4_5', section: '4. Genetic Evaluation', weight: 0.01, title: 'Dissemination of genetic evaluation results to stakeholders', optional: false },
+            
+            { id: 'q5_1', section: '5. Breeding & Selection Implementation', weight: 0.05, title: 'Selection criteria & ranking procedures', optional: false },
+            { id: 'q5_2', section: '5. Breeding & Selection Implementation', weight: 0.03, title: 'Traceability of selected animals & distribution', optional: false },
+            { id: 'q5_3', section: '5. Breeding & Selection Implementation', weight: 0.03, title: 'Monitoring of genetic gain across generations', optional: false },
+            { id: 'q5_4', section: '5. Breeding & Selection Implementation', weight: 0.01, title: 'Use of nucleus & multiplier herds', optional: false },
+            { id: 'q5_5', section: '5. Breeding & Selection Implementation', weight: 0.01, title: 'Integration of local adaptation traits & farmer preferences', optional: false },
+            
+            { id: 'q6_1', section: '6. Farmer Participation & Capacity Building', weight: 0.03, title: 'Farmer engagement in selection process', optional: false },
+            { id: 'q6_2', section: '6. Farmer Participation & Capacity Building', weight: 0.03, title: 'Training on record keeping, animal management & breeding', optional: false },
+            { id: 'q6_3', section: '6. Farmer Participation & Capacity Building', weight: 0.01, title: 'Feedback mechanisms between farmers & coordinators', optional: false },
+            { id: 'q6_4', section: '6. Farmer Participation & Capacity Building', weight: 0.01, title: 'Gender & youth inclusion in breeding activities', optional: false },
+            
+            { id: 'q7_1', section: '7. Reproductive Technologies & Services', weight: 0.03, title: 'AI / controlled mating strategies & natural mating', optional: false },
+            { id: 'q7_2', section: '7. Reproductive Technologies & Services', weight: 0.02, title: 'Recording of mating, conception & calving data', optional: false },
+            { id: 'q7_3', section: '7. Reproductive Technologies & Services', weight: 0.02, title: 'Genotyping implementation', optional: false },
+            
+            { id: 'q8_1', section: '8. Monitoring, Evaluation & Reporting', weight: 0.01, title: 'Regular internal/external audits', optional: false },
+            { id: 'q8_2', section: '8. Monitoring, Evaluation & Reporting', weight: 0.01, title: 'KPI definition & tracking over time', optional: false },
+            { id: 'q8_3', section: '8. Monitoring, Evaluation & Reporting', weight: 0.005, title: 'Documentation of lessons learned & best practices', optional: false },
+            { id: 'q8_4', section: '8. Monitoring, Evaluation & Reporting', weight: 0.005, title: 'Dissemination of results to stakeholders & partners', optional: false },
+            
+            { id: 'q9_1', section: '9. Sustainability & Partnerships', weight: 0.01, title: 'Partnerships with NARS, universities, policy makers & private sector', optional: false },
+            { id: 'q9_2', section: '9. Sustainability & Partnerships', weight: 0.005, title: 'Long-term sustainability strategy', optional: false },
+            { id: 'q9_3', section: '9. Sustainability & Partnerships', weight: 0.005, title: 'Evidence of scaling & replication of the model', optional: false },
+            
+            // OPTIONAL HOLISTIC CRITERIA
+            { id: 'qh_1', section: '10. Holistic Approach (OPTIONAL - Bonus Points)', weight: 0, title: 'Active collaboration with forage/nutrition teams to study feed×genetics interactions', optional: true },
+            { id: 'qh_2', section: '10. Holistic Approach (OPTIONAL - Bonus Points)', weight: 0, title: 'Coordination with animal health teams to investigate disease resistance & resilience', optional: true },
+            { id: 'qh_3', section: '10. Holistic Approach (OPTIONAL - Bonus Points)', weight: 0, title: 'Multi-location testing & G×E interaction analysis across environments', optional: true },
+            { id: 'qh_4', section: '10. Holistic Approach (OPTIONAL - Bonus Points)', weight: 0, title: 'Integrated data collection system capturing genetics, nutrition, health, and environment', optional: true },
+            { id: 'qh_5', section: '10. Holistic Approach (OPTIONAL - Bonus Points)', weight: 0, title: 'Regular cross-disciplinary meetings & shared research agenda', optional: true }
+        ];
+
+        // POULTRY CRITERIA - 18 core + 5 optional
+        const POULTRY_CRITERIA = [
+            { id: 'q11', weight: 4, optional: false, title: '1.1 Clear breeding objective (traits, production system)', scores: ['None', 'Very general', 'Written but not used', 'Written & used annually', 'Written, stakeholder-validated', 'Annually updated, validated, aligned with policy'] },
+            { id: 'q12', weight: 6, optional: false, title: '1.2 Defined breeding structure (nucleus → multiplier → farmers)', scores: ['None', 'Single farm', 'Nucleus only', 'Nucleus + multiplier', 'Full 3-tier', 'Fully functional 3-tier with traceability & audits'] },
+            { id: 'q21', weight: 5, optional: false, title: '2.1 Effective population size / inbreeding monitoring', scores: ['No idea', 'Some pedigree unused', 'Documented rarely used', 'Tracked irregularly', 'Ne/f tracked annually', 'Proactively used for mating design'] },
+            { id: 'q22', weight: 5, optional: false, title: '2.2 Use of superior external genetics / open nucleus', scores: ['None', 'Occasional undocumented', 'Documented rare', 'Annual best sires', 'Systematic with proof', 'Performance-tested with genomic screening'] },
+            { id: 'q31', weight: 5, optional: false, title: '3.1 Individual identification (birds/families/pens)', scores: ['None', 'Pen only', 'Mixed pen + few IDs', 'All nucleus ID\'d', 'Full traceability', 'Full digital ID integrated'] },
+            { id: 'q32', weight: 7, optional: false, title: '3.2 Trait recording (egg no., egg weight, BW, mortality)', scores: ['None', '1 trait', '2 traits', '≥3 traits irregular', 'Full trait set per SOP', 'High-frequency with automation'] },
+            { id: 'q33', weight: 8, optional: false, title: '3.3 Data capture system (digital, QC, backups)', scores: ['Paper only', 'Paper + Excel', 'Digital no QC', 'Digital + basic QC', 'Digital + backups', 'Automated QC, dashboards, cloud'] },
+            { id: 'q41', weight: 8, optional: false, title: '4.1 Selection method', scores: ['None', 'Visual/age', 'Phenotype + simple index', 'BLUP yearly', 'Multi-trait BLUP', 'Genomic/SSGBLUP multi-trait'] },
+            { id: 'q42', weight: 6, optional: false, title: '4.2 Selection intensity (esp. males)', scores: ['Keep all', 'Minimal culling', 'Some culling', '20–30% retained', 'Optimized by sex/line', 'Optimized with economic weights'] },
+            { id: 'q43', weight: 6, optional: false, title: '4.3 Mating design & inbreeding control', scores: ['Random', 'Pairing no records', 'Avoid sibs only', 'Planned', 'Planned + monitoring', 'Genomic mating minimizing ΔF'] },
+            { id: 'q51', weight: 5, optional: false, title: '5.1 Standard health/vaccination protocol in nucleus', scores: ['None', 'Irregular', 'Written not followed', 'Followed in nucleus', 'Nucleus + multipliers', 'Integrated health plan with audits'] },
+            { id: 'q52', weight: 5, optional: false, title: '5.2 Robustness/adaptation trait included', scores: ['Not considered', 'Observed only', 'Recorded irregularly', 'Used in index', 'Separate test line', 'Formal resilience testing'] },
+            { id: 'q61', weight: 6, optional: false, title: '6.1 Functional multiplication / hatchery chain', scores: ['None', 'Ad hoc supply', 'One small hatchery', 'Regular supply', 'Structured national roll-out', 'National scalable with certified'] },
+            { id: 'q62', weight: 5, optional: false, title: '6.2 Feedback from field (performance of distributed chicks)', scores: ['None', 'Anecdotal', 'Occasional surveys', 'Annual field tests', 'Feedback integrated', 'Real-time digital feedback'] },
+            { id: 'q63', weight: 4, optional: false, title: '6.3 Alignment to market / farmer preference', scores: ['Not considered', 'Considered once', 'In breeding rules', 'Fit demand', 'Periodic surveys', 'Continuous market intelligence'] },
+            { id: 'q71', weight: 6, optional: false, title: '7.1 Genetic & phenotypic trend calculated', scores: ['No trend', 'Once old report', 'Every 3–4 years', 'Every 1–2 years', 'Yearly + shared', 'Annual with genomic + dissemination'] },
+            { id: 'q72', weight: 5, optional: false, title: '7.2 Realized vs expected gain', scores: ['Not checked', 'Checked once', 'Irregular', 'Checked & used', 'Regular + reported', 'Integrated to redesign program'] },
+            { id: 'q73', weight: 4, optional: false, title: '7.3 Economic/household impact', scores: ['None', 'Assumed', 'Small study', 'Annual survey', 'Built-in M&E', 'Comprehensive cost-benefit & ROI'] },
+            
+            // OPTIONAL HOLISTIC CRITERIA
+            { id: 'qh_1', weight: 0, optional: true, title: 'Collaboration with nutrition teams on feed efficiency & diet interactions', scores: ['None', 'Informal', 'Occasional', 'Documented plan', 'Active research', 'Integrated breeding program'] },
+            { id: 'qh_2', weight: 0, optional: true, title: 'Partnership with health/disease teams on pathogen challenge & immunity', scores: ['None', 'Informal', 'Occasional', 'Documented plan', 'Active research', 'Integrated breeding program'] },
+            { id: 'qh_3', weight: 0, optional: true, title: 'Multi-environment testing for G×E in different production systems', scores: ['None', 'Single location', 'Two locations', 'Planned multi-site', 'Active multi-site', 'Comprehensive G×E analysis'] },
+            { id: 'qh_4', weight: 0, optional: true, title: 'Integrated database linking genetics, feed, health, and environmental data', scores: ['None', 'Separate systems', 'Partial linkage', 'Planned integration', 'Basic integration', 'Fully integrated analytics'] },
+            { id: 'qh_5', weight: 0, optional: true, title: 'Regular interdisciplinary team meetings & joint publications', scores: ['None', 'Annual meeting', 'Quarterly meetings', 'Monthly meetings', 'Weekly coordination', 'Joint research agenda & outputs'] }
+        ];
+
+        window.DAIRY_LABELS = DAIRY_CRITERIA.filter(c => !c.optional).map(c => c.title);
+        window.POULTRY_LABELS = POULTRY_CRITERIA.filter(c => !c.optional).map(c => c.title);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('dairy-date').valueAsDate = new Date();
+            document.getElementById('poultry-date').valueAsDate = new Date();
+            initializeCharts();
+            
+            // Check if there are assessments and set initial state
+            const allAssessments = JSON.parse(localStorage.getItem('ilri_all_assessments') || '[]');
+            if (allAssessments.length === 0) {
+                document.getElementById('no-results-message').style.display = 'block';
+                document.getElementById('chart-wrapper').style.display = 'none';
+            }
+            
+            setTimeout(() => {
+                injectDairyFramework();
+                injectPoultryFramework();
+            }, 100);
+        });
+
+        function showTab(tabName) {
+            document.querySelectorAll('.content-area').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+            const navBtn = document.querySelector(`.nav-link[onclick*="${tabName}"]`);
+            if (navBtn) navBtn.classList.add('active');
+            
+            if (tabName === 'results') {
+                setTimeout(() => updateResultsChart(), 100);
+            }
+        }
+
+        function loadSpecies(species) {
+            document.getElementById('species-selector').style.display = 'none';
+            document.getElementById(`${species}-assessment`).style.display = 'block';
+            currentSpecies = species;
+            if (species === 'dairy') updateDairyScores();
+            else if (species === 'poultry') updatePoultryScores();
+        }
+
+        function backToSpecies() {
+            document.getElementById('species-selector').style.display = 'block';
+            document.getElementById(`${currentSpecies}-assessment`).style.display = 'none';
+        }
+
+        function showComingSoon(species) {
+            alert(`🚧 ${species} Assessment Coming Soon!\n\nWe are currently developing the assessment framework for ${species}. This feature will be available in a future update.\n\nStay tuned!`);
+        }
+
+        function updateScoreDisplay(id, value, maxScore) {
+            document.getElementById(`display-${id}`).textContent = `${value} / ${maxScore}`;
+        }
+
+        function updateDairyScores() {
+            const root = document.getElementById('dairy-assessment');
+            if (!root) return;
+            
+            let coreScore = 0;
+            let bonusScore = 0;
+            let completedQuestions = 0;
+            
+            DAIRY_CRITERIA.forEach(criteria => {
+                const slider = root.querySelector(`#dairy-${criteria.id}-slider`);
+                const score = Number(slider?.value || 0);
+                
+                if (criteria.optional) {
+                    bonusScore += score;
+                } else {
+                    const weight = criteria.weight;
+                    coreScore += (score / 5) * (weight * 100);
+                    if (score > 0) completedQuestions++;
+                }
+            });
+
+            const totalScore = Math.round(coreScore);
+            const roundedBonus = Math.round(bonusScore);
+            
+            let status = 'Not Present';
+            if (totalScore >= 85) status = 'Excellent';
+            else if (totalScore >= 70) status = 'Strong';
+            else if (totalScore >= 50) status = 'Moderate';
+            else if (totalScore >= 30) status = 'Weak';
+            else if (totalScore >= 15) status = 'Very Weak';
+
+            document.getElementById('dairy-total').textContent = totalScore;
+            document.getElementById('dairy-bonus').textContent = roundedBonus;
+            document.getElementById('dairy-status').textContent = status;
+        }
+        
+        function updatePoultryScores() {
+            const root = document.getElementById('poultry-assessment');
+            if (!root) return;
+            
+            let coreScore = 0;
+            let bonusScore = 0;
+            let completedQuestions = 0;
+            
+            POULTRY_CRITERIA.forEach(criteria => {
+                const slider = root.querySelector(`#poultry-${criteria.id}-slider`);
+                const score = Number(slider?.value || 0);
+                
+                if (criteria.optional) {
+                    bonusScore += score;
+                } else {
+                    // Weights are now whole numbers summing to 100
+                    coreScore += (score / 5) * criteria.weight;
+                    if (score > 0) completedQuestions++;
+                }
+            });
+
+            const totalScore = Math.round(coreScore);
+            const roundedBonus = Math.round(bonusScore);
+            
+            let status = 'Not Present';
+            if (totalScore >= 85) status = 'Excellent';
+            else if (totalScore >= 70) status = 'Strong';
+            else if (totalScore >= 50) status = 'Moderate';
+            else if (totalScore >= 30) status = 'Weak';
+            else if (totalScore >= 15) status = 'Very Weak';
+            
+            document.getElementById('poultry-total').textContent = totalScore;
+            document.getElementById('poultry-bonus').textContent = roundedBonus;
+            document.getElementById('poultry-status').textContent = status;
+        }
+        
+        function initializeCharts() {
+            const ctx = document.getElementById('resultsChart');
+            if (ctx) {
+                if (charts.results) charts.results.destroy();
+                
+                charts.results = new Chart(ctx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Score',
+                            data: [],
+                            backgroundColor: 'rgba(68, 114, 196, 0.8)',
+                            borderColor: 'rgba(68, 114, 196, 1)',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                min: 0,
+                                max: 5,
+                                ticks: { stepSize: 1, font: { size: 12 } },
+                                title: { display: true, text: 'Score (0-5)', font: { size: 14, weight: 'bold' } }
+                            },
+                            x: {
+                                ticks: { 
+                                    maxRotation: 90, 
+                                    minRotation: 45, 
+                                    font: { size: 10, weight: 'bold' },
+                                    color: '#475569'
+                                },
+                                title: { 
+                                    display: true, 
+                                    text: 'Assessment Criteria (hover for details)', 
+                                    font: { size: 13, weight: 'bold' },
+                                    color: '#1e293b'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { 
+                                enabled: true,
+                                backgroundColor: 'rgba(0, 0, 0, 0.85)',
+                                titleColor: '#fff',
+                                bodyColor: '#fff',
+                                titleFont: { size: 13, weight: 'bold' },
+                                bodyFont: { size: 12 },
+                                padding: 12,
+                                displayColors: false,
+                                callbacks: { 
+                                    title: function(context) {
+                                        return context[0].label;
+                                    },
+                                    label: function(context) { 
+                                        return 'Score: ' + context.parsed.y + ' / 5';
+                                    } 
+                                } 
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateResultsChart() {
+            if (!charts.results) initializeCharts();
+
+            const allAssessments = JSON.parse(localStorage.getItem('ilri_all_assessments') || '[]');
+            
+            // If no assessments, show empty state
+            if (allAssessments.length === 0) {
+                document.getElementById('results-total').textContent = '0';
+                document.getElementById('results-bonus').textContent = '0';
+                document.getElementById('results-status').textContent = 'No Data';
+                
+                // Show no data message, hide chart
+                document.getElementById('no-results-message').style.display = 'block';
+                document.getElementById('chart-wrapper').style.display = 'none';
+                
+                // Clear the chart
+                if (charts.results) {
+                    charts.results.data.datasets[0].data = [];
+                    charts.results.data.labels = [];
+                    charts.results.update();
+                }
+                return;
+            }
+            
+            // Hide no data message, show chart
+            document.getElementById('no-results-message').style.display = 'none';
+            document.getElementById('chart-wrapper').style.display = 'block';
+            
+            allAssessments.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            const lastAssessment = allAssessments[0];
+            
+            // Validate that the assessment has scores data
+            if (!lastAssessment.scores || typeof lastAssessment.scores !== 'object') {
+                // Invalid assessment - treat as no data
+                document.getElementById('results-total').textContent = '0';
+                document.getElementById('results-bonus').textContent = '0';
+                document.getElementById('results-status').textContent = 'No Data';
+                document.getElementById('no-results-message').style.display = 'block';
+                document.getElementById('chart-wrapper').style.display = 'none';
+                
+                if (charts.results) {
+                    charts.results.data.datasets[0].data = [];
+                    charts.results.data.labels = [];
+                    charts.results.update();
+                }
+                return;
+            }
+
+            document.getElementById('results-total').textContent = lastAssessment.totalScore || '0';
+            document.getElementById('results-bonus').textContent = lastAssessment.bonusScore || '0';
+            document.getElementById('results-status').textContent = lastAssessment.status || '--';
+
+            const species = lastAssessment.program.toLowerCase().includes('poultry') ? 'poultry' : 'dairy';
+            const criteria = species === 'poultry' ? POULTRY_CRITERIA : DAIRY_CRITERIA;
+            const coreOnly = criteria.filter(c => !c.optional);
+            
+            const scores = coreOnly.map(c => Number(lastAssessment.scores[c.id]) || 0);
+            
+            // Better labels for x-axis
+            let labels;
+            if (species === 'poultry') {
+                // For poultry: q11 -> 1.1, q12 -> 1.2, q21 -> 2.1, etc.
+                labels = coreOnly.map(c => {
+                    const id = c.id.replace('q', '');
+                    if (id.length === 2) {
+                        return `${id[0]}.${id[1]}`;
+                    }
+                    return id;
+                });
+            } else {
+                // For dairy: q1_1 -> 1.1, q2_1 -> 2.1, etc.
+                labels = coreOnly.map(c => {
+                    return c.id.replace('q', '').replace('_', '.');
+                });
+            }
+            
+            const color = species === 'poultry' ? 'rgba(237, 125, 49, 0.8)' : 'rgba(68, 114, 196, 0.8)';
+            const borderColor = species === 'poultry' ? 'rgba(237, 125, 49, 1)' : 'rgba(68, 114, 196, 1)';
+            
+            // Store criterion titles for tooltips
+            const criterionTitles = coreOnly.map(c => c.title);
+            
+            if (charts.results) {
+                charts.results.data.datasets[0].data = scores;
+                charts.results.data.labels = labels;
+                charts.results.data.datasets[0].backgroundColor = color;
+                charts.results.data.datasets[0].borderColor = borderColor;
+                
+                // Update tooltip to show full criterion title
+                charts.results.options.plugins.tooltip.callbacks.title = function(context) {
+                    const index = context[0].dataIndex;
+                    return criterionTitles[index] || context[0].label;
+                };
+                charts.results.options.plugins.tooltip.callbacks.label = function(context) {
+                    return 'Score: ' + context.parsed.y + ' / 5';
+                };
+                
+                charts.results.update();
+            }
+        }
+        
+        function saveDairyAssessment() {
+            const root = document.getElementById('dairy-assessment');
+            
+            let coreScore = 0;
+            let bonusScore = 0;
+            const scoresMap = {};
+            const commentsMap = {};
+            
+            DAIRY_CRITERIA.forEach(criteria => {
+                const slider = root.querySelector(`#dairy-${criteria.id}-slider`);
+                const commentBox = root.querySelector(`#dairy-${criteria.id}-comment`);
+                const score = Number(slider?.value || 0);
+                
+                scoresMap[criteria.id] = score;
+                commentsMap[criteria.id] = commentBox?.value || '';
+                
+                if (criteria.optional) {
+                    bonusScore += score;
+                } else {
+                    coreScore += (score / 5) * (criteria.weight * 100);
+                }
+            });
+
+            const totalScore = Math.round(coreScore);
+            const roundedBonus = Math.round(bonusScore);
+            
+            let status = 'Not Present';
+            if (totalScore >= 85) status = 'Excellent';
+            else if (totalScore >= 70) status = 'Strong';
+            else if (totalScore >= 50) status = 'Moderate';
+            else if (totalScore >= 30) status = 'Weak';
+            else if (totalScore >= 15) status = 'Very Weak';
+            
+            const data = {
+                program: 'African Dairy Genetics (ADGG/TDGG)',
+                evaluator: document.getElementById('dairy-evaluator').value,
+                date: document.getElementById('dairy-date').value,
+                country: document.getElementById('dairy-country').value,
+                breed: document.getElementById('dairy-breed').value,
+                timestamp: new Date().toISOString(),
+                totalScore: totalScore,
+                bonusScore: roundedBonus,
+                status: status,
+                scores: scoresMap,
+                comments: commentsMap
+            };
+            
+            let allAssessments = JSON.parse(localStorage.getItem('ilri_all_assessments') || '[]');
+            data.id = Date.now();
+            allAssessments.push(data);
+            
+            localStorage.setItem('ilri_all_assessments', JSON.stringify(allAssessments));
+            
+            alert('✓ Dairy Assessment saved successfully!');
+        }
+
+        function savePoultryAssessment() {
+            const root = document.getElementById('poultry-assessment');
+            
+            let coreScore = 0;
+            let bonusScore = 0;
+            const scoresMap = {};
+            const commentsMap = {};
+            
+            POULTRY_CRITERIA.forEach(criteria => {
+                const slider = root.querySelector(`#poultry-${criteria.id}-slider`);
+                const commentBox = root.querySelector(`#poultry-${criteria.id}-comment`);
+                const score = Number(slider?.value || 0);
+                
+                scoresMap[criteria.id] = score;
+                commentsMap[criteria.id] = commentBox?.value || '';
+                
+                if (criteria.optional) {
+                    bonusScore += score;
+                } else {
+                    // Weights are now whole numbers summing to 100
+                    coreScore += (score / 5) * criteria.weight;
+                }
+            });
+
+            const totalScore = Math.round(coreScore);
+            const roundedBonus = Math.round(bonusScore);
+            
+            let status = 'Not Present';
+            if (totalScore >= 85) status = 'Excellent';
+            else if (totalScore >= 70) status = 'Strong';
+            else if (totalScore >= 50) status = 'Moderate';
+            else if (totalScore >= 30) status = 'Weak';
+            else if (totalScore >= 15) status = 'Very Weak';
+            
+            const data = {
+                program: 'Poultry Breeding Program Assessment',
+                evaluator: document.getElementById('poultry-evaluator').value,
+                date: document.getElementById('poultry-date').value,
+                country: document.getElementById('poultry-country').value,
+                productionType: document.getElementById('poultry-type').value,
+                breed: document.getElementById('poultry-breed').value,
+                timestamp: new Date().toISOString(),
+                totalScore: totalScore,
+                bonusScore: roundedBonus,
+                status: status,
+                scores: scoresMap,
+                comments: commentsMap
+            };
+            
+            let allAssessments = JSON.parse(localStorage.getItem('ilri_all_assessments') || '[]');
+            data.id = Date.now();
+            allAssessments.push(data);
+            
+            localStorage.setItem('ilri_all_assessments', JSON.stringify(allAssessments));
+            
+            alert('✓ Poultry Assessment saved successfully!');
+        }
+
+        function exportExcel() {
+            if (typeof XLSX === 'undefined') { alert('Excel library not loaded.'); return; }
+            
+            const allAssessments = JSON.parse(localStorage.getItem('ilri_all_assessments') || '[]');
+            
+            if (allAssessments.length === 0) {
+                alert('No saved assessments to export.');
+                return;
+            }
+            
+            const wb = XLSX.utils.book_new();
+            
+            // ============ SHEET 1: Summary ============
+            const summaryHeaders = ['ID', 'Date', 'Evaluator', 'Country', 'Production Type', 'Breed', 'Program', 'Core Score', 'Bonus Score', 'Status'];
+            const summaryData = [summaryHeaders];
+
+            allAssessments.forEach(a => {
+                summaryData.push([
+                    a.id,
+                    a.date,
+                    a.evaluator,
+                    a.country,
+                    a.productionType || 'N/A',
+                    a.breed,
+                    a.program,
+                    a.totalScore,
+                    a.bonusScore || 0,
+                    a.status
+                ]);
+            });
+            
+            const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
+            XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+            
+            // ============ SHEET 2: Detailed Scores ============
+            // Build headers dynamically based on criteria
+            const detailHeaders = ['ID', 'Date', 'Evaluator', 'Country', 'Program', 'Core Score', 'Status'];
+            
+            // Add score columns for each criterion
+            const poultryScoreHeaders = POULTRY_CRITERIA.map(c => c.title + ' (Score)');
+            const dairyScoreHeaders = DAIRY_CRITERIA.map(c => c.title + ' (Score)');
+            
+            // Create separate sheets for each species type for clarity
+            
+            // Poultry Detailed Scores
+            const poultryAssessments = allAssessments.filter(a => a.program.toLowerCase().includes('poultry'));
+            if (poultryAssessments.length > 0) {
+                const poultryHeaders = ['ID', 'Date', 'Evaluator', 'Country', 'Breed', 'Production Type', 'Core Score', 'Bonus Score', 'Status'];
+                POULTRY_CRITERIA.forEach(c => {
+                    const weightLabel = c.optional ? ' [BONUS]' : ` [${c.weight}%]`;
+                    poultryHeaders.push(c.title + weightLabel);
+                });
+                
+                const poultryData = [poultryHeaders];
+                poultryAssessments.forEach(a => {
+                    const row = [
+                        a.id,
+                        a.date,
+                        a.evaluator || '',
+                        a.country || '',
+                        a.breed || '',
+                        a.productionType || '',
+                        a.totalScore,
+                        a.bonusScore || 0,
+                        a.status
+                    ];
+                    POULTRY_CRITERIA.forEach(c => {
+                        row.push(a.scores ? (a.scores[c.id] || 0) : 0);
+                    });
+                    poultryData.push(row);
+                });
+                
+                const wsPoultry = XLSX.utils.aoa_to_sheet(poultryData);
+                XLSX.utils.book_append_sheet(wb, wsPoultry, 'Poultry Scores');
+            }
+            
+            // Dairy Detailed Scores
+            const dairyAssessments = allAssessments.filter(a => a.program.toLowerCase().includes('dairy'));
+            if (dairyAssessments.length > 0) {
+                const dairyHeaders = ['ID', 'Date', 'Evaluator', 'Country', 'Breed', 'Core Score', 'Bonus Score', 'Status'];
+                DAIRY_CRITERIA.forEach(c => {
+                    const weightLabel = c.optional ? ' [BONUS]' : ` [${Math.round(c.weight * 100)}%]`;
+                    dairyHeaders.push(c.title + weightLabel);
+                });
+                
+                const dairyData = [dairyHeaders];
+                dairyAssessments.forEach(a => {
+                    const row = [
+                        a.id,
+                        a.date,
+                        a.evaluator || '',
+                        a.country || '',
+                        a.breed || '',
+                        a.totalScore,
+                        a.bonusScore || 0,
+                        a.status
+                    ];
+                    DAIRY_CRITERIA.forEach(c => {
+                        row.push(a.scores ? (a.scores[c.id] || 0) : 0);
+                    });
+                    dairyData.push(row);
+                });
+                
+                const wsDairy = XLSX.utils.aoa_to_sheet(dairyData);
+                XLSX.utils.book_append_sheet(wb, wsDairy, 'Dairy Scores');
+            }
+            
+            // ============ SHEET 3: Comments ============
+            // Poultry Comments
+            if (poultryAssessments.length > 0) {
+                const poultryCommentHeaders = ['ID', 'Date', 'Evaluator', 'Country'];
+                POULTRY_CRITERIA.forEach(c => {
+                    poultryCommentHeaders.push(c.title + ' (Comment)');
+                });
+                
+                const poultryCommentData = [poultryCommentHeaders];
+                poultryAssessments.forEach(a => {
+                    const row = [a.id, a.date, a.evaluator || '', a.country || ''];
+                    POULTRY_CRITERIA.forEach(c => {
+                        row.push(a.comments ? (a.comments[c.id] || '') : '');
+                    });
+                    poultryCommentData.push(row);
+                });
+                
+                const wsPoultryComments = XLSX.utils.aoa_to_sheet(poultryCommentData);
+                XLSX.utils.book_append_sheet(wb, wsPoultryComments, 'Poultry Comments');
+            }
+            
+            // Dairy Comments
+            if (dairyAssessments.length > 0) {
+                const dairyCommentHeaders = ['ID', 'Date', 'Evaluator', 'Country'];
+                DAIRY_CRITERIA.forEach(c => {
+                    dairyCommentHeaders.push(c.title + ' (Comment)');
+                });
+                
+                const dairyCommentData = [dairyCommentHeaders];
+                dairyAssessments.forEach(a => {
+                    const row = [a.id, a.date, a.evaluator || '', a.country || ''];
+                    DAIRY_CRITERIA.forEach(c => {
+                        row.push(a.comments ? (a.comments[c.id] || '') : '');
+                    });
+                    dairyCommentData.push(row);
+                });
+                
+                const wsDairyComments = XLSX.utils.aoa_to_sheet(dairyCommentData);
+                XLSX.utils.book_append_sheet(wb, wsDairyComments, 'Dairy Comments');
+            }
+            
+            // ============ SHEET 4: Criteria Reference ============
+            const refHeaders = ['Species', 'Criterion ID', 'Title', 'Weight (%)', 'Type', 'Score 0', 'Score 1', 'Score 2', 'Score 3', 'Score 4', 'Score 5'];
+            const refData = [refHeaders];
+            
+            POULTRY_CRITERIA.forEach(c => {
+                const row = [
+                    'Poultry',
+                    c.id,
+                    c.title,
+                    c.optional ? 'BONUS' : c.weight,
+                    c.optional ? 'Optional' : 'Core'
+                ];
+                if (c.scores) {
+                    c.scores.forEach(s => row.push(s));
+                }
+                refData.push(row);
+            });
+            
+            DAIRY_CRITERIA.forEach(c => {
+                const row = [
+                    'Dairy',
+                    c.id,
+                    c.title,
+                    c.optional ? 'BONUS' : Math.round(c.weight * 100),
+                    c.optional ? 'Optional' : 'Core'
+                ];
+                // Dairy criteria may not have detailed score descriptions
+                refData.push(row);
+            });
+            
+            const wsRef = XLSX.utils.aoa_to_sheet(refData);
+            XLSX.utils.book_append_sheet(wb, wsRef, 'Criteria Reference');
+            
+            XLSX.writeFile(wb, `ILRI_Assessments_${new Date().toISOString().split('T')[0]}.xlsx`);
+            alert('✓ Excel file exported with detailed scores and comments!');
+        }
+
+        function exportJSON() {
+            const data = localStorage.getItem('ilri_all_assessments');
+            if (data) {
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ILRI_Assessments_${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                alert('✓ JSON data exported successfully!');
+            } else {
+                alert('⚠ No assessment data found.');
+            }
+        }
+        
+        function clearAllData() {
+            if (confirm('⚠️ WARNING: This will permanently delete ALL saved assessments from your browser.\n\nAre you sure you want to continue?')) {
+                if (confirm('This action CANNOT be undone. All assessment data will be lost.\n\nClick OK to confirm deletion.')) {
+                    localStorage.removeItem('ilri_all_assessments');
+                    
+                    // Reset Results display
+                    document.getElementById('results-total').textContent = '0';
+                    document.getElementById('results-bonus').textContent = '0';
+                    document.getElementById('results-status').textContent = 'No Data';
+                    document.getElementById('no-results-message').style.display = 'block';
+                    document.getElementById('chart-wrapper').style.display = 'none';
+                    
+                    // Clear chart
+                    if (charts.results) {
+                        charts.results.data.datasets[0].data = [];
+                        charts.results.data.labels = [];
+                        charts.results.update();
+                    }
+                    
+                    alert('✓ All data has been cleared successfully!');
+                }
+            }
+        }
+        
+        function generatePDFReport() {
+            const allAssessments = JSON.parse(localStorage.getItem('ilri_all_assessments') || '[]');
+            if (allAssessments.length === 0) {
+                alert('No assessments found to export.');
+                return;
+            }
+            
+            allAssessments.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            const assessment = allAssessments[0];
+            
+            const species = assessment.program.toLowerCase().includes('poultry') ? 'poultry' : 'dairy';
+            const criteria = species === 'poultry' ? POULTRY_CRITERIA : DAIRY_CRITERIA;
+            
+            let reportHTML = `
+                <h1>🐄 ILRI Livestock Genetics Assessment Report</h1>
+                
+                <div class="meta">
+                    <div style="padding: 10px; border-left: 3px solid #3b82f6; background: white;">
+                        <div style="font-weight: 600; color: #64748b; font-size: 12px;">PROGRAM</div>
+                        <div style="font-size: 16px; color: #1e293b; margin-top: 5px;">${assessment.program}</div>
+                    </div>
+                    <div style="padding: 10px; border-left: 3px solid #3b82f6; background: white;">
+                        <div style="font-weight: 600; color: #64748b; font-size: 12px;">EVALUATOR</div>
+                        <div style="font-size: 16px; color: #1e293b; margin-top: 5px;">${assessment.evaluator || 'N/A'}</div>
+                    </div>
+                    <div style="padding: 10px; border-left: 3px solid #3b82f6; background: white;">
+                        <div style="font-weight: 600; color: #64748b; font-size: 12px;">DATE</div>
+                        <div style="font-size: 16px; color: #1e293b; margin-top: 5px;">${new Date(assessment.date).toLocaleDateString()}</div>
+                    </div>
+                    <div style="padding: 10px; border-left: 3px solid #3b82f6; background: white;">
+                        <div style="font-weight: 600; color: #64748b; font-size: 12px;">COUNTRY</div>
+                        <div style="font-size: 16px; color: #1e293b; margin-top: 5px;">${assessment.country || 'N/A'}</div>
+                    </div>
+                    ${assessment.productionType ? `
+                    <div style="padding: 10px; border-left: 3px solid #3b82f6; background: white;">
+                        <div style="font-weight: 600; color: #64748b; font-size: 12px;">PRODUCTION TYPE</div>
+                        <div style="font-size: 16px; color: #1e293b; margin-top: 5px;">${assessment.productionType.charAt(0).toUpperCase() + assessment.productionType.slice(1)}</div>
+                    </div>
+                    ` : ''}
+                    <div style="padding: 10px; border-left: 3px solid #3b82f6; background: white;">
+                        <div style="font-weight: 600; color: #64748b; font-size: 12px;">BREED/LINE</div>
+                        <div style="font-size: 16px; color: #1e293b; margin-top: 5px;">${assessment.breed || 'N/A'}</div>
+                    </div>
+                </div>
+                
+                <div style="background: #f0f9ff; border: 2px solid #3b82f6; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                    <h3>Overall Assessment Summary</h3>
+                    <table style="margin-top: 10px;">
+                        <tr>
+                            <td><strong>Core Score</strong></td>
+                            <td style="font-weight: 700; text-align: center;">${assessment.totalScore} / 100</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bonus Points</strong></td>
+                            <td style="font-weight: 700; text-align: center;">${assessment.bonusScore || 0}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status</strong></td>
+                            <td>${assessment.status}</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <h2>Detailed Scores & Comments</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Criterion</th>
+                            <th>Score</th>
+                            <th>Comments</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            criteria.forEach((crit, index) => {
+                const score = assessment.scores[crit.id] || 0;
+                const comment = assessment.comments ? (assessment.comments[crit.id] || 'No comment') : 'No comment';
+                const optionalLabel = crit.optional ? ' [OPTIONAL - BONUS]' : '';
+                
+                reportHTML += `
+                    <tr>
+                        <td style="text-align: center;">${index + 1}</td>
+                        <td>${crit.title}${optionalLabel}</td>
+                        <td style="font-weight: 700; text-align: center;">${score} / 5</td>
+                        <td style="font-size: 14px; color: #475569; font-style: italic;">${comment}</td>
+                    </tr>
+                `;
+            });
+            
+            reportHTML += `
+                    </tbody>
+                </table>
+                
+                <div style="margin-top: 40px; padding: 20px; background: #f8fafc; border-radius: 8px; text-align: center;">
+                    <p style="margin: 0; color: #64748b;">
+                        <strong>International Livestock Research Institute (ILRI)</strong><br>
+                        © ${new Date().getFullYear()} ILRI
+                    </p>
+                </div>
+            `;
+            
+            document.getElementById('print-report').innerHTML = reportHTML;
+            
+            setTimeout(() => {
+                window.print();
+            }, 100);
+        }
+
+        function injectDairyFramework() {
+            const root = document.getElementById('dairy-assessment');
+            if (!root) return;
+            
+            let wrap = document.getElementById('dairy-framework');
+            
+            // If framework already exists, don't re-inject unless we need to reset
+            if (wrap && wrap.dataset.injected === 'true') {
+                return;
+            }
+            
+            if (!wrap) {
+                wrap = document.createElement('div');
+                wrap.id = 'dairy-framework';
+                const statsGrid = root.querySelector('.stats-grid');
+                if (statsGrid) {
+                    statsGrid.insertAdjacentElement('afterend', wrap);
+                }
+            }
+            
+            // Clear any existing content
+            wrap.innerHTML = '';
+            wrap.dataset.injected = 'true';
+            
+            let html = '';
+            let currentSection = '';
+            
+            DAIRY_CRITERIA.forEach((crit) => {
+                const section = crit.section;
+                const color = crit.optional ? 'var(--optional-color)' : 'var(--dairy-color)';
+                const optionalClass = crit.optional ? 'optional' : '';
+                
+                if (section !== currentSection) {
+                    currentSection = section;
+                    html += `<div class="assessment-section-header ${optionalClass}" style="background: ${color}">${section}</div>`;
+                }
+                
+                const weightPercent = crit.optional ? 'BONUS' : Math.round(crit.weight * 100) + '%';
+                const badge = crit.optional ? 
+                    `<span class="optional-badge">OPTIONAL ${weightPercent}</span>` : 
+                    `<span class="weight-badge">${weightPercent}</span>`;
+                
+                html += `
+                    <div class="question-card ${optionalClass}" style="border-left-color: ${color}">
+                        <div class="question-label">
+                            ${crit.title}
+                            ${badge}
+                        </div>
+                        <select class="form-select mb-3" id="dairy-${crit.id}-select">
+                            <option value="0" selected>0 - Not Present</option>
+                            <option value="1">1 - Very Weak</option>
+                            <option value="2">2 - Weak</option>
+                            <option value="3">3 - Moderate</option>
+                            <option value="4">4 - Strong</option>
+                            <option value="5">5 - Excellent</option>
+                        </select>
+                        <label>Score (0-5)</label>
+                        <input type="range" class="form-range" min="0" max="5" step="1" value="0" id="dairy-${crit.id}-slider">
+                        <div class="score-display" style="background: ${color}" id="display-dairy-${crit.id}-slider">0 / 5</div>
+                        <div class="comment-section">
+                            <label><i class="fas fa-comment-dots"></i> Comments / Evidence:</label>
+                            <textarea id="dairy-${crit.id}-comment" class="assessment-comment" placeholder="Provide detailed observations..."></textarea>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            wrap.innerHTML = html;
+            
+            DAIRY_CRITERIA.forEach(crit => {
+                const sel = document.getElementById(`dairy-${crit.id}-select`);
+                const sld = document.getElementById(`dairy-${crit.id}-slider`);
+                
+                sel.addEventListener('change', () => {
+                    sld.value = sel.value;
+                    updateScoreDisplay(`dairy-${crit.id}-slider`, sel.value, 5);
+                    updateDairyScores();
+                });
+                
+                sld.addEventListener('input', () => {
+                    sel.value = sld.value;
+                    updateScoreDisplay(`dairy-${crit.id}-slider`, sld.value, 5);
+                    updateDairyScores();
+                });
+            });
+            
+            // Don't call updateDairyScores() here - it will be called when loadSpecies is called
+            // or when user changes any value via the event listeners above
+            
+            // Initialize all score displays to 0/5
+            DAIRY_CRITERIA.forEach(crit => {
+                const displayEl = document.getElementById(`display-dairy-${crit.id}-slider`);
+                if (displayEl) displayEl.textContent = '0 / 5';
+            });
+            
+            // Initialize stats to 0
+            document.getElementById('dairy-total').textContent = '0';
+            document.getElementById('dairy-bonus').textContent = '0';
+            document.getElementById('dairy-status').textContent = 'Not Present';
+        }
+
+        function injectPoultryFramework() {
+            const root = document.getElementById('poultry-assessment');
+            if (!root) return;
+            
+            let wrap = document.getElementById('poultry-framework');
+            
+            // If framework already exists, don't re-inject unless we need to reset
+            if (wrap && wrap.dataset.injected === 'true') {
+                return;
+            }
+            
+            if (!wrap) {
+                wrap = document.createElement('div');
+                wrap.id = 'poultry-framework';
+                const statsGrid = root.querySelector('.stats-grid');
+                if (statsGrid) {
+                    statsGrid.insertAdjacentElement('afterend', wrap);
+                }
+            }
+            
+            // Clear any existing content
+            wrap.innerHTML = '';
+            wrap.dataset.injected = 'true';
+            
+            let html = '';
+            let currentSection = '';
+            
+            POULTRY_CRITERIA.forEach((crit, idx) => {
+                const section = crit.optional ? 'Holistic Approach (OPTIONAL - Bonus Points)' : crit.title.split('.')[0];
+                const color = crit.optional ? 'var(--optional-color)' : 'var(--poultry-color)';
+                const optionalClass = crit.optional ? 'optional' : '';
+                
+                if (section !== currentSection) {
+                    currentSection = section;
+                    html += `<div class="assessment-section-header ${optionalClass}" style="background: ${color}">${section}</div>`;
+                }
+                
+                let selectOptions = '';
+                if (crit.scores) {
+                    // The array index IS the score (0, 1, 2, 3, 4, 5)
+                    crit.scores.forEach((scoreDesc, scoreIndex) => {
+                        const selectedAttr = scoreIndex === 0 ? ' selected' : '';
+                        selectOptions += `<option value="${scoreIndex}"${selectedAttr}>${scoreIndex} - ${scoreDesc}</option>`;
+                    });
+                } else {
+                    selectOptions = '<option value="0" selected>0 - Not scored yet</option>';
+                    for (let i = 1; i <= 5; i++) {
+                        selectOptions += `<option value="${i}">${i}</option>`;
+                    }
+                }
+                
+                const weightPercent = crit.optional ? 'BONUS' : crit.weight + '%';
+                const badge = crit.optional ? 
+                    `<span class="optional-badge">OPTIONAL ${weightPercent}</span>` : 
+                    `<span class="weight-badge">${weightPercent}</span>`;
+                
+                html += `
+                    <div class="question-card ${optionalClass}" style="border-left-color: ${color}">
+                        <div class="question-label">
+                            ${crit.title}
+                            ${badge}
+                        </div>
+                        <select class="form-select mb-3" id="poultry-${crit.id}-select">
+                            ${selectOptions}
+                        </select>
+                        <label>Score (0-5)</label>
+                        <input type="range" class="form-range" min="0" max="5" step="1" value="0" id="poultry-${crit.id}-slider">
+                        <div class="score-display" style="background: ${color}" id="display-poultry-${crit.id}-slider">0 / 5</div>
+                        <div class="comment-section">
+                            <label><i class="fas fa-comment-dots"></i> Evaluator Remarks:</label>
+                            <textarea id="poultry-${crit.id}-comment" class="assessment-comment" placeholder="Document current status and plans..."></textarea>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            wrap.innerHTML = html;
+            
+            POULTRY_CRITERIA.forEach(crit => {
+                const sel = document.getElementById(`poultry-${crit.id}-select`);
+                const sld = document.getElementById(`poultry-${crit.id}-slider`);
+                
+                sel.addEventListener('change', () => {
+                    sld.value = sel.value;
+                    updateScoreDisplay(`poultry-${crit.id}-slider`, sel.value, 5);
+                    updatePoultryScores();
+                });
+                
+                sld.addEventListener('input', () => {
+                    sel.value = sld.value;
+                    updateScoreDisplay(`poultry-${crit.id}-slider`, sld.value, 5);
+                    updatePoultryScores();
+                });
+            });
+            
+            // Don't call updatePoultryScores() here - it will be called when loadSpecies is called
+            // or when user changes any value via the event listeners above
+            
+            // Initialize all score displays to 0/5
+            POULTRY_CRITERIA.forEach(crit => {
+                const displayEl = document.getElementById(`display-poultry-${crit.id}-slider`);
+                if (displayEl) displayEl.textContent = '0 / 5';
+            });
+            
+            // Initialize stats to 0
+            document.getElementById('poultry-total').textContent = '0';
+            document.getElementById('poultry-bonus').textContent = '0';
+            document.getElementById('poultry-status').textContent = 'Not Present';
+        }
+    </script>
+</body>
+</html>
